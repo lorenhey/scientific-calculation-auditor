@@ -1,3 +1,5 @@
+"""Representación intermedia (IR) y esquemas de auditoría / Intermediate representation (IR) and audit schemas."""
+
 from pydantic import BaseModel, Field
 from typing import List, Optional, Union, Dict, Any
 from enum import Enum

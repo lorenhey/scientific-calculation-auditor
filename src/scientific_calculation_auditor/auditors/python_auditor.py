@@ -1,3 +1,5 @@
+"""Auditor estático AST para scripts Python / Static AST auditor for Python scripts."""
+
 import ast
 from pathlib import Path
 from ..ir import AuditReport, Severity, Evidence
@@ -24,7 +26,10 @@ class PythonAuditor(ast.NodeVisitor):
                         self.report.add_finding(
                             rule_id="INLINE_CONVERSION",
                             severity=Severity.WARNING,
-                            message=f"Possible inline unit conversion or magic number ({val}) detected in binary operation.",
+                            message=(
+                                f"Posible conversión inline o número mágico ({val}) detectado en operación binaria / "
+                                f"Possible inline unit conversion or magic number ({val}) detected in binary operation."
+                            ),
                             evidence=Evidence(file_path=str(self.file_path), line_number=node.lineno, context=ast.unparse(node))
                         )
         self.generic_visit(node)
@@ -34,7 +39,10 @@ class PythonAuditor(ast.NodeVisitor):
             self.report.add_finding(
                 rule_id="EARLY_ROUNDING",
                 severity=Severity.WARNING,
-                message="Explicit round() call detected. Intermediate rounding can cause precision loss.",
+                message=(
+                    "Llamada explícita a round() detectada; el redondeo intermedio puede causar pérdida de precisión / "
+                    "Explicit round() call detected. Intermediate rounding can cause precision loss."
+                ),
                 evidence=Evidence(file_path=str(self.file_path), line_number=node.lineno, context=ast.unparse(node))
             )
         self.generic_visit(node)
@@ -43,11 +51,13 @@ class PythonAuditor(ast.NodeVisitor):
         # Look for constants without sources (magic numbers assigned to variables)
         if isinstance(node.value, ast.Constant) and isinstance(node.value.value, (int, float)):
             target_name = node.targets[0].id if isinstance(node.targets[0], ast.Name) else "unknown"
-            # In a real auditor, we'd check if there's a comment/docstring specifying the unit/source.
             self.report.add_finding(
                 rule_id="UNDOCUMENTED_CONSTANT",
                 severity=Severity.INFO,
-                message=f"Variable '{target_name}' assigned numeric literal {node.value.value} without explicit provenance.",
+                message=(
+                    f"Variable '{target_name}' asignada al literal numérico {node.value.value} sin procedencia explícita / "
+                    f"Variable '{target_name}' assigned numeric literal {node.value.value} without explicit provenance."
+                ),
                 evidence=Evidence(file_path=str(self.file_path), line_number=node.lineno, context=ast.unparse(node))
             )
         self.generic_visit(node)
